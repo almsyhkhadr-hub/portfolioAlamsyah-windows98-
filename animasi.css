@@ -1,0 +1,431 @@
+/* =========================================================
+   Lapisan animasi: langit hidup, transisi, dan efek klik.
+   Semuanya dekorasi. Bisa dimatikan lewat menu Start
+   (html.is-calm), dan otomatis tenang kalau sistem meminta
+   gerakan dikurangi (prefers-reduced-motion).
+   ========================================================= */
+
+:root {
+  --bird: rgba(12, 40, 92, .55);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* =========================================================
+   1. Langit
+   ========================================================= */
+.sky-layer { position: absolute; inset: -40px 0 -60px; }
+/* Awan melayang dari kiri ke kanan, tiap lapisan beda kecepatan. Satu animasi transform per awan. */
+.drift { position: absolute; left: 0; top: var(--top); width: var(--w); animation: cloud-drift var(--dur) linear var(--delay) infinite; will-change: transform; }
+@keyframes cloud-drift { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(100vw, 0, 0); } }
+
+/* Matahari bergaya Frutiger Aero: sinar berputar pelan */
+.sun {
+  position: absolute; top: -190px; right: -170px; width: 600px; aspect-ratio: 1;
+}
+.sun i { position: absolute; border-radius: 50%; }
+/* Benda siang dan malam tidak digambar sama sekali di tema yang lain */
+:root[data-theme='dark'] .sun, :root[data-theme='dark'] .birds, :root:not([data-theme='dark']) .sky-night, :root:not([data-theme='dark']) .stars { display: none; }
+.sun-glow {
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 253, 238, 1) 0 8%, rgba(255, 246, 205, .78) 13%, rgba(255, 236, 172, .34) 25%, rgba(255, 228, 150, .1) 42%, rgba(255, 228, 150, 0) 64%);
+  animation: sun-breathe 7s ease-in-out infinite alternate;
+}
+.sun-rays { inset: 0; background: url('langit/sinar.webp') center / 100% 100% no-repeat; animation: spin 170s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sun-breathe { from { transform: scale(.95); opacity: .88; } to { transform: scale(1.05); opacity: 1; } }
+
+/* Malam: bintang berkelip, bulan, bintang jatuh */
+.sky-night { position: absolute; inset: 0; }
+.twinkle {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 5% 22%, #fff 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 14% 6%, #fff 50%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 22% 30%, #e6edff 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 31% 47%, #fff 50%, transparent 55%),
+    radial-gradient(2px 2px at 40% 4%, #fff 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 48% 33%, #fff 50%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 57% 18%, #fff2d6 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 66% 44%, #fff 50%, transparent 55%),
+    radial-gradient(2px 2px at 74% 12%, #fff 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 83% 31%, #e6edff 50%, transparent 55%),
+    radial-gradient(2px 2px at 91% 8%, #fff 50%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 97% 49%, #fff 50%, transparent 55%);
+  animation: twinkle 3.4s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .12; } to { opacity: 1; } }
+
+.moon {
+  position: absolute; top: 9%; right: 9%; width: 92px; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 30%, rgba(186, 180, 232, .6) 0 7%, transparent 8%),
+    radial-gradient(circle at 38% 64%, rgba(186, 180, 232, .5) 0 10%, transparent 11%),
+    radial-gradient(circle at 72% 70%, rgba(186, 180, 232, .4) 0 5%, transparent 6%),
+    radial-gradient(circle at 36% 32%, #fffef6, #f1eeff 55%, #d4cdf6);
+  box-shadow: 0 0 30px 6px rgba(225, 220, 255, .45), 0 0 120px 46px rgba(150, 150, 255, .18);
+  animation: moon-float 9s ease-in-out infinite alternate;
+}
+@keyframes moon-float { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+
+.shoot {
+  position: absolute; top: 10%; left: 74%; width: 170px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95));
+  opacity: 0; animation: shoot 11s linear infinite;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(152deg); }
+  1.5% { opacity: 1; }
+  8% { opacity: 0; transform: translate(-360px, 190px) rotate(152deg); }
+  100% { opacity: 0; transform: translate(-360px, 190px) rotate(152deg); }
+}
+
+/* Kawanan burung kecil sesekali melintas (siang saja) */
+.birds {
+  position: absolute; top: 15%; left: 0; width: 130px; height: 70px;
+  animation: flock 62s linear -8s infinite;
+}
+@keyframes flock {
+  0% { transform: translate3d(105vw, 50px, 0); }
+  58% { transform: translate3d(-22vw, -40px, 0); }
+  100% { transform: translate3d(-22vw, -40px, 0); }
+}
+.bird { position: absolute; width: 26px; height: 12px; }
+.bird:nth-child(1) { left: 0; top: 22px; }
+.bird:nth-child(2) { left: 36px; top: 4px; scale: .8; }
+.bird::before, .bird::after {
+  content: ''; position: absolute; top: 2px; width: 13px; height: 9px;
+  border-top: 2.5px solid var(--bird); border-radius: 50% 50% 0 0;
+  animation: wing-l .38s ease-in-out infinite alternate;
+}
+.bird::before { left: 0; transform-origin: 100% 100%; }
+.bird::after { right: 0; transform-origin: 0 100%; animation-name: wing-r; }
+.bird:nth-child(2n)::before, .bird:nth-child(2n)::after { animation-delay: -.19s; }
+@keyframes wing-l { from { transform: rotate(24deg); } to { transform: rotate(-16deg); } }
+@keyframes wing-r { from { transform: rotate(-24deg); } to { transform: rotate(16deg); } }
+
+/* Gelembung kaca naik perlahan */
+.bubbles { position: absolute; inset: 0; }
+:root[data-theme='dark'] .bubbles { opacity: .42; }
+.bubbles i {
+  position: absolute; left: var(--l); bottom: -70px; width: var(--s); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 27%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, .4) 0 6%, rgba(255, 255, 255, 0) 16%),
+    radial-gradient(circle, rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .45) 70%, rgba(150, 215, 255, .5) 86%, rgba(255, 255, 255, .8) 100%);
+  opacity: 0; will-change: transform;
+  animation: bubble-rise var(--d) linear var(--dl) infinite;
+}
+@keyframes bubble-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: .9; }
+  30% { transform: translate3d(var(--sw), -34vh, 0); }
+  62% { transform: translate3d(calc(var(--sw) * -.6), -72vh, 0); }
+  88% { opacity: .75; }
+  100% { transform: translate3d(calc(var(--sw) * .4), -115vh, 0); opacity: 0; }
+}
+
+/* =========================================================
+   2. Pembuka: jendela loader menyala
+   ========================================================= */
+.loader-win { animation: loader-boot .3s var(--ease-out) backwards; }
+@keyframes loader-boot { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+
+/* Taskbar naik setelah masuk */
+body.is-ready .taskbar { animation: bar-up .6s var(--ease-out) .45s backwards; }
+@keyframes bar-up { from { transform: translateY(100%); } }
+
+/* Indikator gulir: balok progres Win98 di atas taskbar */
+.taskbar::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 3px;
+  transform-origin: 0 50%; transform: scaleX(var(--scroll, 0));
+  background: linear-gradient(90deg, var(--title-a), var(--title-b) 60%, var(--accent));
+  box-shadow: 0 0 10px rgba(26, 159, 220, .65);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .taskbar::before { transform: scaleX(0); animation: scroll-meter linear both; animation-timeline: scroll(root); }
+}
+@keyframes scroll-meter { to { transform: scaleX(1); } }
+
+/* =========================================================
+   3. Hero
+   ========================================================= */
+body.is-ready .hero [data-pop] { animation-delay: calc(var(--i, 0) * 120ms + 380ms); }
+
+.hero-role {
+  contain: layout paint;
+  display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px;
+  margin-top: 22px; padding: 6px 14px; min-height: 38px;
+  background: #0b1020; color: #cfe3ff; box-shadow: var(--bevel-field);
+  font: 600 clamp(.9rem, 1.35vw, 1.04rem)/1.4 var(--font-mono);
+}
+.hero-prompt { color: #6fa8ff; white-space: nowrap; }
+.typer { color: #7ee2a0; white-space: nowrap; }
+.typer::after {
+  content: ''; display: inline-block; width: .58em; height: 1.05em; margin-left: 3px; vertical-align: -.17em;
+  background: currentColor; animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+.hero-role + .hero-lead { margin-top: 20px; }
+
+/* Jendela hero mengapung pelan, berhenti saat disentuh */
+.hero .win { animation: float 7s ease-in-out infinite alternate; }
+.hero .props { animation-delay: -3.5s; }
+.hero .win:hover, .hero .win:focus-within, .hero .win.is-dragging, .hero .win.is-returning { animation-play-state: paused; }
+@keyframes float { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+
+.scroll-cue {
+  display: flex; width: fit-content; flex-direction: column; align-items: center; gap: 9px;
+  margin: 52px auto 0; padding: 6px 10px;
+  color: var(--head); text-decoration: none; font-size: 13.5px; font-weight: 700;
+  text-shadow: 0 0 12px var(--head-glow);
+}
+.js .scroll-cue { opacity: 0; }
+body.is-ready .scroll-cue { animation: pop .6s var(--ease-out) 1.3s both; }
+.scroll-cue-arrow { position: relative; width: 26px; height: 40px; border-radius: 13px; background: var(--face); box-shadow: var(--bevel-out), 0 6px 16px -6px rgba(5, 40, 95, .45); transition: transform .3s var(--ease-spring); }
+.scroll-cue-arrow::before { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: wheel 1.7s ease-in-out infinite; }
+.scroll-cue:hover .scroll-cue-arrow { transform: translateY(5px); }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(15px); opacity: 0; } 100% { opacity: 0; } }
+
+/* =========================================================
+   4. Muncul saat digulir
+   ========================================================= */
+.rv { opacity: 0; }
+.rv.is-in { opacity: 1; animation: rv-up .8s var(--ease-out) backwards; animation-delay: var(--rv-delay, 0ms); }
+@keyframes rv-up { from { opacity: 0; transform: translateY(34px); } }
+
+/* Jendela: bilah judul tiba dulu, lalu jendelanya naik menyusul */
+.win.rv.is-in { animation: win-unfold .5s var(--ease-out) backwards; }
+@keyframes win-unfold { from { opacity: 0; transform: translateY(26px); } }
+.win.rv.is-in > .win-bar::after { animation: bar-shine 1.1s ease .25s backwards; }
+.win.rv.is-in .stagger { animation: item-in .55s var(--ease-out) backwards; animation-delay: calc(var(--n, 0) * 28ms + 260ms); }
+@keyframes item-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* Judul bagian: kata demi kata naik */
+.split-w { display: inline-block; }
+.rv.is-in .split-w { animation: word-up .85s var(--ease-out) backwards; animation-delay: calc(var(--w) * 80ms + 60ms); }
+@keyframes word-up { from { opacity: 0; transform: translateY(.55em) rotate(3deg); } }
+.rv.is-in > p { animation: rv-up .8s var(--ease-out) .3s backwards; }
+
+/* Garis aksen di bawah judul bagian */
+.block-head h2::after, .page-sert .block-head h1::after {
+  content: ''; display: block; width: 84px; height: 6px; margin-top: 16px;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b) 55%, var(--accent));
+  box-shadow: 0 0 16px var(--head-glow);
+  transform-origin: 0 50%;
+}
+.rv.is-in h2::after, .rv.is-in h1::after { animation: bar-grow .9s var(--ease-out) .45s backwards; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+/* Bilah judul terbang dari taskbar (seperti animasi jendela Win98) */
+.fly-bar {
+  position: fixed; left: 0; top: 0; z-index: 880; pointer-events: none; transform-origin: 0 0; will-change: transform;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 8px 22px rgba(5, 40, 95, .35);
+}
+
+/* =========================================================
+   5. Hover dan tekan
+   ========================================================= */
+/* Kilau kaca melintas di tombol */
+.btn, .task-link, .start-btn { position: relative; overflow: hidden; }
+.btn::after, .task-link::after, .start-btn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .55) 47%, transparent 62%);
+  transform: translateX(-130%);
+}
+.btn:hover::after, .task-link:hover::after, .start-btn:hover::after { transform: translateX(130%); transition: transform .65s ease; }
+.btn[disabled]::after { display: none; }
+.btn:not([disabled]):hover { transform: translateY(-1px); }
+.btn { transition: background-color .15s, transform .18s var(--ease-spring); }
+.btn:not([disabled]):active { transform: none; }
+
+/* Bilah judul jendela: kilau saat disorot */
+.win-bar { position: relative; overflow: hidden; }
+.win-bar::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .32), transparent);
+  transform: translateX(-120%);
+}
+.win:hover > .win-bar::after { transform: translateX(340%); transition: transform 1.1s ease; }
+@keyframes bar-shine { from { transform: translateX(-120%); } to { transform: translateX(340%); } }
+.win-ctl { transition: transform .15s; }
+.win-ctl:hover { transform: scale(1.08); }
+.win.is-rolled > .win-bar { animation: bar-settle .35s var(--ease-spring); }
+@keyframes bar-settle { from { transform: scaleY(.6); } }
+.win.is-unrolling > .win-body, .win.is-unrolling > .win-status { animation: unroll .38s var(--ease-out); }
+@keyframes unroll { from { opacity: 0; transform: translateY(-10px); } }
+
+/* Tombol Start: bola kaca berdenyut */
+.orb { position: relative; transition: transform .6s var(--ease-spring); }
+.orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #05306b, 0 0 12px 3px rgba(56, 196, 246, .85); opacity: 0; animation: orb-glow 3.2s ease-in-out infinite; }
+.orb::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgba(255, 255, 255, .75) 80%, transparent 92%);
+  animation: spin 3.6s linear infinite;
+}
+.start-btn:hover .orb { transform: rotate(360deg) scale(1.1); }
+@keyframes orb-glow { 50% { opacity: 1; } }
+
+/* Menu Start: meluncur naik seperti Win98 */
+.start-menu:not([hidden]) { animation: menu-up .24s var(--ease-out); }
+@keyframes menu-up { from { opacity: 0; transform: translateY(18px); } }
+.start-menu:not([hidden]) .start-item { animation: item-in-x .32s var(--ease-out) backwards; animation-delay: calc(var(--n, 0) * 22ms + 70ms); }
+@keyframes item-in-x { from { opacity: 0; transform: translateX(-12px); } }
+.start-check { margin-left: auto; width: 14px; height: 14px; flex: none; }
+.js-motion[aria-pressed='true'] .start-check { background: currentColor; -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><path d='M6 0h1v1H6zM5 1h1v1H5zM0 2h1v1H0zM4 2h1v1H4zM0 3h2v1H0zM3 3h1v1H3zM1 4h2v1H1zM2 5h1v1H2z'/></svg>") center / 10px no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><path d='M6 0h1v1H6zM5 1h1v1H5zM0 2h1v1H0zM4 2h1v1H4zM0 3h2v1H0zM3 3h1v1H3zM1 4h2v1H1zM2 5h1v1H2z'/></svg>") center / 10px no-repeat; }
+
+/* Folder: kertas mengintip, tutup sedikit terbuka */
+.folder-icon { transition: transform .35s var(--ease-spring); }
+.f-paper { transition: transform .3s var(--ease-spring); }
+.folder:hover .folder-icon, .folder:focus-visible .folder-icon { transform: translateY(-5px) rotate(-2deg); }
+.folder:hover .f-paper, .folder:focus-visible .f-paper { transform: translateY(-10px) rotate(2.5deg); }
+.folder:hover .f-front, .folder:focus-visible .f-front { transform: perspective(240px) rotateX(-20deg); }
+.folder:active .folder-icon { transform: scale(.93); transition-duration: .1s; }
+.folder.is-opening .folder-icon { transform: translateY(-6px) scale(1.06); }
+.folder.is-opening .f-front { transform: perspective(240px) rotateX(-52deg); }
+.folder.is-opening .f-paper { transform: translateY(-18px) rotate(-2deg); }
+
+/* Sertifikat */
+.cert-thumb { transition: transform .35s var(--ease-spring), box-shadow .35s; }
+.cert-thumb img { transition: transform .6s var(--ease-out); }
+.cert:hover .cert-thumb, .cert:focus-visible .cert-thumb { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 0 0 1px var(--bev-sh), 6px 8px 0 var(--bev-lt), 0 16px 26px rgba(5, 40, 95, .24); }
+.cert:hover .cert-thumb img, .cert:focus-visible .cert-thumb img { transform: scale(1.07); }
+.cert-mark { position: relative; overflow: hidden; }
+.cert-mark::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(214, 246, 255, .95) 50%, transparent 65%); transform: translateX(-120%); animation: shimmer 3s linear infinite; }
+@keyframes shimmer { 0%, 40% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* Tangkapan layar proyek */
+.shot-zoom { overflow: hidden; }
+.shot-zoom img { transition: transform .6s var(--ease-out); }
+.shot-zoom:hover img { transform: scale(1.03); }
+
+/* Daftar keahlian: sorotan biru menyapu dari kiri */
+.skill-list li:nth-child(n) {
+  background-image: linear-gradient(var(--select-bg), var(--select-bg));
+  background-repeat: no-repeat; background-size: 0% 100%;
+  transition: background-size .3s var(--ease-out), color .2s;
+}
+.skill-list li:hover { background-size: 100% 100%; color: var(--select-text); }
+.skill-list li:hover span { color: inherit; opacity: .85; }
+.skill-list li b { display: inline-block; transition: transform .25s var(--ease-spring); }
+.skill-list li:hover b { transform: translateX(4px); }
+
+.tags li { transition: transform .22s var(--ease-spring), background-color .2s, color .2s; }
+.tags li:hover { transform: translateY(-3px) rotate(-2deg); background: var(--accent); color: #00243a; }
+
+.groupbox { transition: transform .3s var(--ease-spring), box-shadow .3s; }
+.sheet-list .groupbox:hover { transform: translateX(6px); }
+
+.channel { transition: background-color .2s, padding-left .3s var(--ease-out); }
+.channel:hover { background: var(--paper-2); padding-left: 22px; }
+
+/* Paint */
+.swatch { transition: transform .18s var(--ease-spring); }
+.swatch:hover { position: relative; z-index: 1; transform: scale(1.2); }
+.swatch[aria-pressed='true'] { animation: pick .4s var(--ease-spring); }
+.tool[aria-pressed='true'] svg { animation: pick .4s var(--ease-spring); }
+@keyframes pick { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+
+/* Kursor ketik di Notepad dan terminal */
+.notepad-text p:last-of-type::after, pre.term::after {
+  content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -.2em;
+  background: var(--text); animation: caret 1.06s steps(1) infinite;
+}
+pre.term::after { width: .55em; background: #cfe3ff; }
+
+/* Alamat folder berkedip sekilas saat berubah */
+.address.is-flash { animation: addr-flash .6s ease; }
+@keyframes addr-flash { from { background: color-mix(in srgb, var(--accent) 32%, var(--paper)); } }
+
+/* =========================================================
+   6. Transisi di dalam folder
+   ========================================================= */
+.folder-grid:not([hidden]) > .folder,
+.cert-grid:not([hidden]) > .cert:not([hidden]) {
+  animation: item-pop .55s var(--ease-spring) backwards;
+  animation-delay: calc(var(--n, 0) * 60ms);
+}
+.win.rv.is-in .folder-grid:not([hidden]) > .folder { animation-name: item-pop-2; animation-delay: calc(var(--n, 0) * 70ms + 320ms); }
+@keyframes item-pop { from { opacity: 0; transform: translateY(18px) scale(.88); } }
+@keyframes item-pop-2 { from { opacity: 0; transform: translateY(18px) scale(.88); } }
+
+.pdlg .proj-doc { animation: doc-in .35s var(--ease-out) backwards; }
+.pdlg .stagger-doc { animation: item-in .45s var(--ease-out) backwards; animation-delay: calc(var(--n, 0) * 45ms + 60ms); }
+@keyframes doc-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* Dialog dan toast */
+dialog.viewer[open], dialog.about[open] { animation: dlg-in .4s var(--ease-spring); }
+dialog.pdlg[open] { animation: dlg-in .32s var(--ease-out); }
+dialog[open]::backdrop { animation: fade-in .3s ease; }
+dialog.viewer[open] .viewer-img img { animation: fade-in .5s ease .12s backwards; }
+@keyframes dlg-in { from { opacity: 0; transform: scale(.86) translateY(16px); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.toast { transform: translate(-50%, 24px) scale(.9); transition: opacity .2s, transform .45s var(--ease-spring); }
+.toast.is-on { transform: translate(-50%, 0) scale(1); }
+
+/* =========================================================
+   7. Jendela bisa ditarik, lalu memantul kembali
+   ========================================================= */
+.win.is-dragging, .win.is-returning { position: relative; z-index: 60; translate: var(--dx, 0px) var(--dy, 0px); }
+.win.is-dragging { box-shadow: var(--bevel-out), 0 36px 60px -16px rgba(5, 40, 95, .6); }
+.win.is-returning { transition: translate .75s var(--ease-spring); }
+.win.is-dragging::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  translate: calc(var(--dx, 0px) * -1) calc(var(--dy, 0px) * -1);
+  outline: 2px dotted var(--head); outline-offset: -1px;
+  background: rgba(255, 255, 255, .08);
+}
+body.is-dragging-win, body.is-dragging-win * { user-select: none; -webkit-user-select: none; }
+
+/* =========================================================
+   8. Partikel klik
+   ========================================================= */
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2500; pointer-events: none; contain: strict; }
+
+/* =========================================================
+   9. Ganti tema: menyebar melingkar dari titik klik
+   ========================================================= */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .8s cubic-bezier(.65, 0, .35, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+/* =========================================================
+   10. Mode tenang dan gerak dikurangi
+   ========================================================= */
+.is-calm .drift, .is-calm .sun i, .is-calm .twinkle, .is-calm .moon, .is-calm .hero .win, .is-calm .orb::before, .is-calm .orb::after,
+.is-calm .cert-mark::after, .is-calm .scroll-cue-arrow::before { animation-play-state: paused !important; }
+.is-calm .bubbles, .is-calm .birds, .is-calm .shoot { display: none; }
+
+/* Langit diam: selama menggulir, saat dialog terbuka, atau tab tersembunyi.
+   Kelasnya dipasang script.js di .sky sendiri, supaya gaya seluruh halaman tidak dihitung ulang. */
+.sky.is-still *, .sky.is-still *::before, .sky.is-still *::after { animation-play-state: paused !important; }
+.is-away .hero .win, .is-away .orb::before, .is-away .orb::after, .is-away .typer::after, .is-away .notepad-text p::after, .is-away .cert-mark::after, .is-away .scroll-cue-arrow::before, .is-away .eq i { animation-play-state: paused !important; }
+/* Hero di luar layar: animasinya tidak perlu berjalan */
+.hero-off .hero .win, .hero-off .scroll-cue-arrow::before, .hero-off .typer::after { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+  .drift { animation: none !important; transform: translateX(var(--x)); }
+  .taskbar::before { animation: none !important; }
+  .taskbar::before { transform: scaleX(var(--scroll, 0)); }
+  .bubbles, .birds, .shoot, .fx-canvas { display: none; }
+  .rv { opacity: 1; }
+}
+
+@media print {
+  .sky, .fx-canvas, .scroll-cue, .fly-bar { display: none !important; }
+  .rv { opacity: 1 !important; animation: none !important; }
+}
+
+@media (max-width: 760px) {
+  .sun { width: 420px; top: -150px; right: -150px; }
+  .moon { width: 70px; top: 6%; }
+  .scroll-cue { margin-top: 36px; }
+}
